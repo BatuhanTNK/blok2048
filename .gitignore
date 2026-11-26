@@ -6,3 +6,8 @@ www/
 *.keystore
 .gradle/
 local.properties
+tmp/
+sites/
+__pycache__/
+*.pyc
+preview-*.png

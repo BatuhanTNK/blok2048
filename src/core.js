@@ -8,9 +8,22 @@
 //     Yeni oluşan taş komşusuyla eşitse zincirleme devam eder.
 //  3) Çizgi birleşmesi yalnızca dolu çizgide olur; eşi olmayan taşlar kalır, toplam değer korunur.
 //  4) Hiçbir parça sığmazsa oyun biter (kaydırma hakkı yer açabiliyorsa bitmez). 2048 taşı hedeftir.
-//  5) Kaydırma hakkı: başlangıç 0, depo sınırı 2. Her 5 tepsi yenilenmesinde 1 hak kesin kazanılır.
+//  5) Kaydırma hakkı: başlangıç 0, depo sınırı 2. Tahta boyutuna göre 5/6/7/8 tepsi yenilenmesinde 1 hak kazanılır.
 //     Depo doluysa ilerleme %100'de bekler; hak kullanınca hazır hak eklenir. Toplam kazanma sınırı yok.
 //     Hak, tüm tahtayı seçilen yöne 2048 gibi kaydırır (eş çiftler birleşir), sonra dolu çizgilerdeki eşit sayılar birleşir.
+// Board profiles calibrated with identical seeds and three play policies.
+// Weights are relative per-shape multipliers, not final percentages.
+const BLOK_DIFFICULTY = {
+  5: { label: 'Zor', maxCells: 4, attempts: 64, firstSlideTrays: 5,
+    weights: { 1: 1.8, 2: 1.6, 3: 1, 4: 0.25 } },
+  6: { label: 'Orta', maxCells: 5, attempts: 24, firstSlideTrays: 4,
+    weights: { 1: 2, 2: 1.6, 3: 1, 4: 0.4, 5: 0.7 } },
+  7: { label: 'Kolay', maxCells: 6, attempts: 48, firstSlideTrays: 4,
+    weights: { 1: 1.65, 2: 1.65, 3: 1, 4: 0.55, 5: 0.62, 6: 1 } },
+  8: { label: 'Rahat', maxCells: 6, attempts: 80, firstSlideTrays: 4,
+    weights: { 1: 1.35, 2: 1.35, 3: 1, 4: 0.9, 5: 0.9, 6: 1.7 } },
+};
+
 function createBlokCore(size) {
   'use strict';
 
@@ -19,15 +32,31 @@ function createBlokCore(size) {
   const SIZE = size;
   const N = SIZE * SIZE;
   const GOAL = 2048;
+  const DIFFICULTY = BLOK_DIFFICULTY[SIZE];
+  const MAX_PIECE_CELLS = DIFFICULTY.maxCells;
 
   const SHAPE_DEFS = [
     ['dot', 3, ['#']],
     ['h2', 5, ['##']],
     ['v2', 5, ['#', '#']],
+    // 5x5 and 6x6: two diagonal cells with equal weights in both directions.
+    ...(SIZE <= 6 ? [
+      ['diag-r', 2.6, ['#.', '.#']],
+      ['diag-l', 2.6, ['.#', '#.']],
+    ] : []),
     ['h3', 5, ['###']],
     ['v3', 5, ['#', '#', '#']],
     ['h4', 2, ['####']],
     ['v4', 2, ['#', '#', '#', '#']],
+    ...(SIZE >= 6 ? [
+      ['h5', 1, ['#####']],
+      ['v5', 1, ['#', '#', '#', '#', '#']],
+      ['t5-a', 1, ['###', '.#.', '.#.']],
+      ['t5-b', 1, ['.#.', '.#.', '###']],
+      ['t5-c', 1, ['#..', '###', '#..']],
+      ['t5-d', 1, ['..#', '###', '..#']],
+      ['plus5', 1, ['.#.', '###', '.#.']],
+    ] : []),
     ['sq2', 4, ['##', '##']],
     ['l-a', 3, ['#.', '##']],
     ['l-b', 3, ['.#', '##']],
@@ -135,24 +164,20 @@ function createBlokCore(size) {
     matchChance: 0.45,   // parça değerinin tahtada zaten var olan bir sayıdan seçilme olasılığı
     capShift: 2,         // en büyük parça değeri = en büyük taş / 2^capShift
     levelDecay: 0.85,   // her üst değer seviyesinin göreli olasılığı
-    sizePenalty: 0.6,    // tahta doldukça büyük parçaları azaltma gücü
-    guarantee: true,     // tepsideki 3 parça da sırayla yerleştirilebilmeli
+    guarantee: true,     // profilin sınırlı deneme sayısıyla yerleştirilebilir tepsi ara
     slideCap: 2,         // depolama: en fazla kaç kaydırma hakkı biriktirilebilir
-    slideTrayTarget: 5, // her 5 tepsi yenilenmesinde kesin olarak 1 hak
+    slideTrayTarget: SIZE, // tahta boyutuna göre 5/6/7/8 tepside 1 hak
+    firstSlideTrayTarget: DIFFICULTY.firstSlideTrays,
   };
 
-  function genPiece(board, rng, maxTile, occ, tune, extraPenalty = 0) {
-    const pen = Math.min(0.97, tune.sizePenalty + extraPenalty);
-    // Büyük şekiller mümkün kalır; küçük şekillere göre daha seyrek seçilir.
-    const w = SHAPES.map(s => {
-      const sizeWeight = s.cells.length >= 5 ? 0.25 : s.cells.length === 4 ? 0.45 : 1;
-      return s.weight * sizeWeight * Math.pow(1 - pen * occ, Math.max(0, s.cells.length - 2));
-    });
-    const shape = pickWeighted(SHAPES, w, rng);
-    return makePiece(shape, pickValue(board, rng, maxTile, tune));
+  function genPiece(board, rng, maxTile, tune, maxCells = MAX_PIECE_CELLS) {
+    const shapes = SHAPES.filter(s => s.cells.length <= maxCells);
+    const weights = shapes.map(s => s.weight * DIFFICULTY.weights[s.cells.length]);
+    return makePiece(pickWeighted(shapes, weights, rng), pickValue(board, rng, maxTile, tune));
   }
 
-  // 3 parçanın hepsi bir sırayla yerleştirilebilir mi? Gerçek resolve ile tam benzetim (kesin sonuç).
+  // Sınırlı arama: üç parçayı sırayla yerleştiren bir yol bulursa true döner.
+  // Bütçe sınırı ve başlangıçta sığma filtresi bazı geçerli yolları kaçırabilir.
   function solvable(board, pieces, mode, budget = 2500) {
     const list = pieces.filter(Boolean);
     if (list.some(p => !fits(board, p))) return false;
@@ -174,24 +199,32 @@ function createBlokCore(size) {
   }
 
   function genTray(board, rng, maxTile, tune = DEFAULT_TUNING, mode = 'hard') {
-    const occ = board.filter(Boolean).length / N;
-    const draw = extra => [0, 1, 2].map(() => genPiece(board, rng, maxTile, occ, tune, extra));
-    if (tune.guarantee) {
-      for (let t = 0; t < 40; t++) { const tray = draw(0); if (solvable(board, tray, mode)) return tray; }
-      for (let t = 0; t < 40; t++) { const tray = draw(0.5); if (solvable(board, tray, mode)) return tray; }
+    const draw = () => {
+      const tray = [];
+      for (let i = 0; i < 3; i++) {
+        const limit = MAX_PIECE_CELLS >= 5 && tray.some(p => p.cells.length >= 5) ? 4 : MAX_PIECE_CELLS;
+        const piece = genPiece(board, rng, maxTile, tune, limit);
+        tray.push(piece);
+      }
+      const compactLimit = 2;
+      if (!tray.some(p => p.cells.length <= compactLimit)) {
+        // Keep the chosen five/six-cell piece when adding the compact option.
+        const candidates = tray.map((p, i) => i).filter(i => MAX_PIECE_CELLS < 5 || tray[i].cells.length < 5);
+        tray[candidates[Math.floor(rng() * candidates.length)]] = genPiece(board, rng, maxTile, tune, compactLimit);
+      }
+      return tray;
+    };
+    // All boards retain their normal shape pool when crowded. Search a
+    // bounded number of trays, then prefer one with at least one valid move.
+    const first = draw();
+    if (!tune.guarantee) return first;
+    let playable = null;
+    for (let attempt = 0; attempt < DIFFICULTY.attempts; attempt++) {
+      const tray = attempt === 0 ? first : draw();
+      if (solvable(board, tray, mode)) return tray;
+      if (!playable && tray.some(p => fits(board, p))) playable = tray;
     }
-    for (let t = 0; t < 30; t++) {
-      const tray = draw(0.5);
-      if (tray.some(p => fits(board, p))) return tray;
-    }
-    // Yedek: en küçük parçalar
-    const small = SHAPES.filter(s => s.cells.length <= 2);
-    const tray = [];
-    for (let i = 0; i < 3; i++) {
-      const shape = small[Math.floor(rng() * small.length)];
-      tray.push(makePiece(shape, pickValue(board, rng, maxTile, tune)));
-    }
-    return tray;
+    return playable || first;
   }
 
   // ---------- bir hamlenin çözümü (saf: tahtayı değiştirmez) ----------
@@ -364,8 +397,13 @@ function createBlokCore(size) {
   }
 
   // Dolu depo bir hazır hakkı tutar; harcanan hakkın yerine hemen ekler.
+  function slideTarget(g) {
+    return g.firstSlideDone ? g.tune.slideTrayTarget : Math.min(g.tune.firstSlideTrayTarget ?? g.tune.slideTrayTarget, g.tune.slideTrayTarget);
+  }
   function claimSlide(g, res) {
-    if (g.slideProgress < g.tune.slideTrayTarget || g.slides >= g.tune.slideCap) return false;
+    if (g.slideProgress < slideTarget(g) || g.slides >= g.tune.slideCap) return false;
+    res.slideTrayTarget = slideTarget(g);
+    g.firstSlideDone = true;
     g.slideProgress = 0;
     g.slides++;
     g.slidesEarned++;
@@ -373,7 +411,7 @@ function createBlokCore(size) {
     return true;
   }
   function advanceSlide(g, res) {
-    g.slideProgress = Math.min(g.tune.slideTrayTarget, g.slideProgress + 1);
+    g.slideProgress = Math.min(slideTarget(g), g.slideProgress + 1);
     claimSlide(g, res);
   }
 
@@ -391,7 +429,8 @@ function createBlokCore(size) {
       slides: opts.slides === undefined ? 0 : Math.max(0, Math.min(2, Math.floor(opts.slides))), // başlangıç: 0 hak; depolama sınırı: 2 hak
       slideMark: 32,       // yalnızca eski kayıtlarla uyumluluk için
       slidesEarned: 0,     // kazanılan toplam hak; üst sınır yok
-      slideProgress: 0,    // tamamlanan tepsi sayısı, 0..5; 5 ise hak hazır
+      firstSlideDone: false, // yalnızca oynayarak kazanılan ilk hak; pet hediyesi bunu tüketmez
+      slideProgress: 0,    // tamamlanan tepsi sayısı; slideTarget(g) değerinde hak hazır
       over: false,
       won: false,
       winPending: false,
@@ -420,7 +459,7 @@ function createBlokCore(size) {
     g.maxTile = Math.max(g.maxTile, res.maxTile);
     g.tray[slot] = null;
     res.reachedGoal = false;
-    if (!g.won && g.maxTile >= GOAL) { g.won = true; g.winPending = true; res.reachedGoal = true; }
+    if (!g.won && g.maxTile >= GOAL) { g.won = true; g.winPending = false; res.reachedGoal = true; }
     res.slideEarned = [];
     res.refilled = false;
     if (g.tray.every(p => !p)) {
@@ -443,7 +482,7 @@ function createBlokCore(size) {
     g.score += res.gained.total;
     g.maxTile = Math.max(g.maxTile, res.maxTile);
     res.reachedGoal = false;
-    if (!g.won && g.maxTile >= GOAL) { g.won = true; g.winPending = true; res.reachedGoal = true; }
+    if (!g.won && g.maxTile >= GOAL) { g.won = true; g.winPending = false; res.reachedGoal = true; }
     res.slideEarned = [];
     claimSlide(g, res);
     g.over = computeOver(g);
@@ -452,11 +491,11 @@ function createBlokCore(size) {
   }
 
   return {
-    SIZE, N, GOAL, SHAPES, DEFAULT_TUNING, mergeFullLines,
-    DIRS, mulberry32, emptyBoard, canPlace, fits, placements, resolve, slide, computeOver, solvable, genTray, newGame, applyMove, applySlide, valueCap,
+    SIZE, N, GOAL, DIFFICULTY, MAX_PIECE_CELLS, SHAPES, DEFAULT_TUNING, mergeFullLines,
+    DIRS, mulberry32, emptyBoard, canPlace, fits, placements, resolve, slide, slideTarget, computeOver, solvable, genTray, newGame, applyMove, applySlide, valueCap,
   };
 }
-const BlokCore = Object.assign(createBlokCore(8), { createCore: createBlokCore });
+const BlokCore = Object.assign(createBlokCore(8), { createCore: createBlokCore, difficultyBySize: BLOK_DIFFICULTY });
 
 if (typeof module !== 'undefined' && module.exports) module.exports = BlokCore;
 

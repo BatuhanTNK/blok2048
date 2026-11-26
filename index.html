@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr" data-motion="full"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="src/styles.css">
+<!doctype html><html lang="tr" data-motion="full"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="src/styles.css?v=b67e0fba11c0"><link rel="stylesheet" href="src/pets.css?v=0a92df5113c0">
 <title>Blok 2048</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,17 +17,47 @@
     </div>
     <button class="btn primary resume-btn" id="resumeBtn" type="button" hidden><span><small>SON OYNADIĞIN TAHTA</small><strong id="resumeTitle">Devam et</strong><span id="resumeInfo"></span></span><span class="resume-arrow" aria-hidden="true">→</span></button>
     <section class="lobby-choice" aria-labelledby="chooseTitle">
-      <h2 id="chooseTitle">Tahtanı seç</h2><p>Her boyutta ayrı oyun. İlerlemen korunur.</p>
+      <h2 id="chooseTitle">Tahtanı seç</h2><p>5×5 en zor, 8×8 en rahat. Her boyutta ayrı ilerleme.</p>
       <div class="size-options" role="group" aria-label="Tahta boyutu seçimi">
-        <button class="size-btn" id="size5" data-size="5" type="button"><b>5×5</b><span>Dar alan · 25 hücre</span><small id="record5"></small><span class="board-status" id="status5"></span></button>
-        <button class="size-btn" id="size6" data-size="6" type="button"><b>6×6</b><span>Dengeli · 36 hücre</span><small id="record6"></small><span class="board-status" id="status6"></span></button>
-        <button class="size-btn" id="size7" data-size="7" type="button"><b>7×7</b><span>Geniş alan · 49 hücre</span><small id="record7"></small><span class="board-status" id="status7"></span></button>
-        <button class="size-btn" id="size8" data-size="8" type="button"><b>8×8</b><span>Klasik · 64 hücre</span><small id="record8"></small><span class="board-status" id="status8"></span></button>
+        <div class="size-choice"><button class="size-btn" id="size5" data-size="5" type="button"><b>5×5</b><span>Zor · 25 hücre</span><small id="record5"></small><span class="board-status" id="status5"></span></button><button class="btn inspect-blocks" id="inspectBlocks5" aria-label="5×5 bloklarını incele" type="button" aria-haspopup="dialog" aria-controls="blockCatalog">Blokları incele <span aria-hidden="true">↗</span></button></div>
+        <div class="size-choice"><button class="size-btn" id="size6" data-size="6" type="button"><b>6×6</b><span>Orta · 36 hücre</span><small id="record6"></small><span class="board-status" id="status6"></span></button><button class="btn inspect-blocks" id="inspectBlocks6" type="button" aria-haspopup="dialog" aria-controls="blockCatalog" aria-label="6×6 bloklarını incele">Blokları incele <span aria-hidden="true">↗</span></button></div>
+        <div class="size-choice"><button class="size-btn" id="size7" data-size="7" type="button"><b>7×7</b><span>Kolay · 49 hücre</span><small id="record7"></small><span class="board-status" id="status7"></span></button><button class="btn inspect-blocks" id="inspectBlocks7" type="button" aria-haspopup="dialog" aria-controls="blockCatalog" aria-label="7×7 bloklarını incele">Blokları incele <span aria-hidden="true">↗</span></button></div>
+        <div class="size-choice"><button class="size-btn" id="size8" data-size="8" type="button"><b>8×8</b><span>Rahat · 64 hücre</span><small id="record8"></small><span class="board-status" id="status8"></span></button><button class="btn inspect-blocks" id="inspectBlocks8" type="button" aria-haspopup="dialog" aria-controls="blockCatalog" aria-label="8×8 bloklarını incele">Blokları incele <span aria-hidden="true">↗</span></button></div>
       </div>
     </section>
+    <section class="pet-lobby" aria-label="Oyun arkadaşın">
+      <div class="pet-lobby-copy"><span class="pet-kicker">KÜÇÜK DOSTLAR, BÜYÜK MACERALAR</span><strong id="petChosen"></strong><small id="petChosenHint">Bir arkadaş seç, birlikte ilerleyin.</small></div>
+      <div class="pet-lobby-art" id="petLobbyPortrait" aria-hidden="true"></div>
+      <div class="pet-lobby-footer"><span class="pet-lobby-wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11c-3 0-3.5 3.1-5.3 4.7-2 1.8-.8 5 1.8 4.3 2.6-.8 4.4-.8 7 0 2.6.7 3.8-2.5 1.8-4.3C15.5 14.1 15 11 12 11Z"/><ellipse cx="5" cy="10" rx="2" ry="3" transform="rotate(-25 5 10)"/><ellipse cx="10" cy="5" rx="2" ry="3"/><ellipse cx="16" cy="5.5" rx="2" ry="3" transform="rotate(15 16 5.5)"/><ellipse cx="21" cy="10" rx="2" ry="3" transform="rotate(25 21 10)"/></svg><span id="petWallet">0 Pati</span></span><button class="btn" id="petOpen" type="button">Pet bahçesi <span aria-hidden="true">↗</span></button></div>
+    </section>
     <details class="settings" id="settings">
-      <summary><span>Ayarlar<small>Görünüm ve hareket</small></span><span class="settings-chevron" aria-hidden="true">⌄</span></summary>
+      <summary><span>Ayarlar<small>Ses, görünüm ve hareket</small></span><span class="settings-chevron" aria-hidden="true">⌄</span></summary>
       <div class="settings-fields">
+        <fieldset class="sound-settings">
+          <legend>Ses stüdyosu</legend>
+          <div class="sound-pack-heading"><span class="sound-pack-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 13v6m6-12v18m5-22v26m5-20v14m6-11v8"/></svg></span><div><span class="sound-kicker">AHŞAP &amp; KRİSTAL SES PAKETİ</span><h3>Hamlenin ritmini ayarla.</h3><p>9 akustik efekt · 8 kutlama melodisi · Çevrimdışı</p></div></div>
+          <div class="sound-master-panel">
+            <label class="sound-switch sound-master-switch"><span><b>Oyun sesleri</b><small>Tüm sesleri birlikte aç veya kapat.</small></span><input id="soundEnabled" type="checkbox" role="switch" checked></label>
+            <label class="sound-volume" for="soundVolume">Ana ses <output id="soundVolumeValue" for="soundVolume">%45</output></label><input id="soundVolume" type="range" min="0" max="100" step="5" value="45">
+            <div class="sound-preview-actions"><button class="btn sound-primary" id="soundPreview" type="button"><span aria-hidden="true">▷</span> Karışımı dinle</button><button class="btn sound-stop" id="soundStopPreview" type="button"><span aria-hidden="true">□</span> Örneği durdur</button></div>
+          </div>
+          <div class="sound-channels">
+            <section class="sound-channel sound-effects-channel" aria-labelledby="effectsTitle">
+              <header><span class="sound-channel-symbol" aria-hidden="true">✦</span><div><h3 id="effectsTitle">Oyun efektleri</h3><p>Ahşap, marimba ve kristal dokunuşlar.</p></div><label class="sound-channel-switch"><input id="effectsEnabled" type="checkbox" role="switch" checked aria-label="Oyun efektleri açık"></label></header>
+              <label class="sound-volume" for="effectsVolume">Efekt düzeyi <output id="effectsVolumeValue" for="effectsVolume">%95</output></label><input id="effectsVolume" type="range" min="0" max="100" step="1" value="95">
+              <div class="sound-audition"><label for="effectSample">Efekt seç</label><select id="effectSample" aria-describedby="effectSampleDescription"><option value="merge">Birleşme</option></select><p id="effectSampleDescription">Eşit sayılar birleştiğinde çalar.</p><button class="btn" id="effectPreview" type="button"><span aria-hidden="true">▷</span> Efekti dinle</button></div>
+              <details class="sound-cue-details"><summary>Hangi anda çalar? <span>9 efekt</span></summary><ul id="effectCueList"></ul></details>
+            </section>
+            <section class="sound-channel sound-voice-channel" aria-labelledby="voiceTitle">
+              <header><span class="sound-channel-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><div><h3 id="voiceTitle">Kutlama melodileri</h3><p>Kombo akorları, fanfarlar ve pet tınıları.</p></div><label class="sound-channel-switch"><input id="voiceEnabled" type="checkbox" role="switch" checked aria-label="Kutlama melodileri açık"></label></header>
+              <label class="sound-volume" for="voiceVolume">Kutlama düzeyi <output id="voiceVolumeValue" for="voiceVolume">%65</output></label><input id="voiceVolume" type="range" min="0" max="100" step="1" value="65">
+              <div class="sound-audition"><label for="voiceSample">Melodi seç</label><select id="voiceSample" aria-describedby="voiceSampleDescription"><option value="combo">1. seri · Neşeli tını</option></select><p id="voiceSampleDescription">Çizgi serisinin ilk adımında çalar.</p><button class="btn" id="voicePreview" type="button"><span aria-hidden="true">▷</span> Melodiyi dinle</button></div>
+              <details class="sound-cue-details"><summary>Melodiler ne zaman çalar? <span>8 melodi</span></summary><ul id="voiceCueList"></ul><p class="sound-streak-note">Çizgi serisi: Neşeli tını → Kristal şelale → Büyük fanfar. Araya en fazla iki çizgisiz hamle girebilir; üçüncü hamlede seri sıfırlanır.</p></details>
+            </section>
+          </div>
+          <p class="sound-preview-status" id="soundPreviewStatus" role="status" aria-live="polite">Bir örnek seçip ses dengesini deneyebilirsin.</p>
+          <div class="sound-source-note"><p><b>Özgün ses paketi:</b> Blok 2048 için özel tasarlanan sıcak ahşap, gül ağacı marimba, kalimba, kristal çan ve pet sevinç tınıları tamamen çevrimdışı çalışır.</p></div>
+        </fieldset>
         <fieldset><legend>Görünüm</legend><div class="setting-options theme-options">
           <label><input type="radio" name="theme" value="light"><span class="setting-option"><span class="theme-sample sample-light" aria-hidden="true"><i></i><i></i><i></i></span><span>Açık</span></span></label>
           <label><input type="radio" name="theme" value="dark"><span class="setting-option"><span class="theme-sample sample-dark" aria-hidden="true"><i></i><i></i><i></i></span><span>Koyu</span></span></label>
@@ -40,18 +70,20 @@
         </div><p class="setting-note">Otomatik, cihazının hareket tercihini takip eder.</p></fieldset>
       </div>
     </details>
-    <p class="save-note">Oyunların bu tarayıcıda otomatik kaydedilir.</p>
+    <p class="save-note">5×5: 1–4 kare · 6×6: 1–5 kare.<br>7×7 ve 8×8: 1–6 kare. Her tepside tekli veya ikili.<br>Oyunların bu tarayıcıda otomatik kaydedilir.</p>
   </section>
   <section class="game-screen" id="gameScreen" aria-label="Oyun" hidden>
   <header class="top">
     <button class="btn" id="lobbyBtn" type="button">‹ Lobi</button>
     <h1 class="game-title" id="gameTitle" tabindex="-1">8×8</h1>
+    <button class="btn sound-toggle" id="soundToggle" type="button" aria-label="Oyun seslerini kapat" aria-pressed="true">🔊</button>
     <button class="btn" id="newBtn" type="button">Yeni oyun</button>
   </header>
 
   <section class="stats" aria-label="Skor">
     <div class="stat"><span class="lbl">Skor</span><b id="score">0</b></div>
-    <div class="stat"><span class="lbl">En iyi</span><b id="best">0</b></div>
+    <div class="stat"><span class="lbl">En yüksek skor</span><b id="bestScore">0</b></div>
+    <div class="stat"><span class="lbl">Toplanan Pati</span><b id="collectedPati">0</b></div>
     <div class="goal">
       <span>En büyük taş</span>
       <span class="cur" id="maxv">0</span>
@@ -60,6 +92,7 @@
     </div>
   </section>
 
+  <div class="game-pet"><span class="game-pet-portrait" id="gamePetPortrait" aria-hidden="true"></span><span id="gamePetLabel"></span><button class="btn small" id="gamePetSleep" type="button" hidden>Uyut</button></div>
   <div class="board" id="board">
     <div class="grid" id="grid"></div>
     <div class="layer" id="layer"></div>
@@ -70,16 +103,6 @@
         <h2>Oyun bitti</h2>
         <p id="overText"></p>
         <button class="btn primary" id="againBtn" type="button">Tekrar oyna</button>
-      </div>
-    </div>
-    <div class="overlay" id="win" hidden>
-      <div class="card">
-        <h2>2048'e ulaştın</h2>
-        <p id="winText"></p>
-        <div class="row">
-          <button class="btn primary" id="keepBtn" type="button">Devam et</button>
-          <button class="btn" id="winNewBtn" type="button">Yeni oyun</button>
-        </div>
       </div>
     </div>
   </div>
@@ -117,15 +140,39 @@
       <li><b>Birleştir.</b> Aynı sayılı iki taş yan yana gelince birleşir (2 + 2 = 4). Yeni taş başka bir eşiyle karşılaşırsa zincir sürer ve her halka bir öncekinden daha çok puan verir.</li>
       <li>Normal yerleştirmede parçanın kendi taşları birbiriyle birleşmez. Tamamen dolan çizgide ise tüm eşit taşlar birleşebilir.</li>
       <li><b>Çizgiyi birleştir.</b> Satır veya sütun tamamen dolunca, farklı konumlardaki eşit sayılar zincirleme birleşir: dört tane 2 → bir tane 8. Sonuç, eşleşen taşların çizgi merkezine en yakın hücresinde kalır; eşi olmayan taşlar yerinde durur. Hiçbir sayı temizleme uğruna kaybolmaz. Kesişen dolu çizgilerde önce satırlar, sonra sütunlar işlenir.</li>
-      <li><b>Kaydır.</b> Oyuna kaydırma hakkı olmadan başlarsın; oynadıkça hak kazanırsın ve depoda en çok 2 hak durur. Üç parçayı kullanıp tepsiyi her yenilediğinde gösterge <b>%20</b> dolar. Beş tepside <b>1 hak kesin</b> kazanırsın; kazanma sayısı sınırsızdır. Depo doluysa gösterge %100’de bekler; bir hak kullandığında hazır hak depoya eklenir. Bir yön seç: önce sonucu görürsün, aynı yöne tekrar basınca (ya da tahtayı o yöne kaydırınca) tüm tahta 2048 gibi kayar, eş çiftler birleşir, ardından tamamen dolan çizgilerdeki eşit sayılar da birleşir. Klavyede ok tuşları da çalışır.</li>
+      <li><b>Kaydır.</b> Oyuna kaydırma hakkı olmadan başlarsın; oynadıkça hak kazanırsın ve depoda en çok 2 hak durur. Üç parçayı kullanıp tepsiyi yeniledikçe gösterge dolar. İlk hakkı 5×5’te 5, diğer tahtalarda 4 tepside kazanırsın. Sonraki haklar 5×5 / 6×6 / 7×7 / 8×8 için sırasıyla 5 / 6 / 7 / 8 tepside gelir. Seviye 10 Poyraz bu süreyi 1 tepsi kısaltır; kazanma sayısı sınırsızdır. Depo doluysa gösterge %100’de bekler; bir hak kullandığında hazır hak depoya eklenir. Bir yön seç: önce sonucu görürsün, aynı yöne tekrar basınca (ya da tahtayı o yöne kaydırınca) tüm tahta 2048 gibi kayar, eş çiftler birleşir, ardından tamamen dolan çizgilerdeki eşit sayılar da birleşir. Klavyede ok tuşları da çalışır.</li>
       <li><b>Kayıt.</b> Oyun bu tarayıcıda otomatik kaydedilir; sayfayı yeniden açınca kaldığın yerden devam edersin.</li>
       <li><b>Bitiş.</b> Hiçbir parça sığmayınca oyun biter. Kaydırma hakkın yer açabiliyorsa oyun bitmez. Hedef 2048 taşı.</li>
     </ul>
     <div class="legend" id="legend" aria-label="Taş renkleri"></div>
   </details>
+<p id="petSaveError" role="alert" hidden>Kayıt yapılamadı. Tarayıcının depolama iznini kontrol et; sayfayı kapatma.</p>
+<dialog id="blockCatalog" class="block-catalog" aria-labelledby="blockCatalogTitle" aria-describedby="blockCatalogInfo">
+  <header class="catalog-header"><div><span class="eyebrow" id="blockCatalogBoard">5×5 TAHTASI</span><h2 id="blockCatalogTitle">Blokları incele</h2></div><button class="btn" id="blockCatalogClose" type="button" aria-label="Blok listesini kapat" autofocus>✕</button></header>
+  <div class="catalog-body"><p id="blockCatalogInfo">1–4 karelik parçaların tüm yönleri. Bloklardaki sayılar örnektir; parçalar farklı sayılarla gelebilir.</p><p class="catalog-note" id="blockCatalogNote">Yüzdeler, boş tahtada gelen parçalar içindeki yaklaşık payı gösterir. Her üçlü tepside en az bir tek veya ikili parça bulunur. Tahta doldukça ve uygun boşluklar değiştikçe oranlar da değişir.</p><div class="catalog-groups" id="blockCatalogGroups"></div></div>
+</dialog>
+<dialog id="petDialog" class="pet-dialog" aria-labelledby="petTitle">
+  <header class="pet-dialog-header"><div><span class="pet-kicker">PET BAHÇESİ</span><h2 id="petTitle">Birlikte daha güzel.</h2></div><button class="btn pet-close" id="petClose" type="button" aria-label="Pet bahçesini kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+  <div class="pet-dialog-body">
+    <p class="pet-intro">Bir arkadaş seç. Küçük yetenekleriyle oyununa eşlik etsin, oynadıkça seninle gelişsin.</p>
+    <div class="pet-wallet"><div class="pet-wallet-balance"><span class="pet-coin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 11c-3 0-3.5 3.1-5.3 4.7-2 1.8-.8 5 1.8 4.3 2.6-.8 4.4-.8 7 0 2.6.7 3.8-2.5 1.8-4.3C15.5 14.1 15 11 12 11Z"/><ellipse cx="5" cy="10" rx="2" ry="3" transform="rotate(-25 5 10)"/><ellipse cx="10" cy="5" rx="2" ry="3"/><ellipse cx="16" cy="5.5" rx="2" ry="3" transform="rotate(15 16 5.5)"/><ellipse cx="21" cy="10" rx="2" ry="3" transform="rotate(25 21 10)"/></svg></span><div><span>Pati cüzdanın</span><b id="marketBalance"></b></div></div><button class="btn pet-none" id="petNone" type="button">Petsiz oyna</button></div>
+    <nav class="pet-tabs" aria-label="Pet bölümleri"><button class="btn" type="button" data-pet-tab="owned"><span>Petlerim</span><b id="petOwnedCount"></b></button><button class="btn" type="button" data-pet-tab="market"><span>Keşfet</span><b id="petMarketCount"></b></button></nav>
+    <div id="petCards"></div>
+    <p class="pet-selection-note"><span aria-hidden="true">✦</span> Seçim ve seviye değişiklikleri yeni oyunlarında uygulanır.</p>
+    <details class="pet-rules"><summary><span>Birlikte nasıl gelişirsiniz?</span><span aria-hidden="true">+</span></summary><p>Yeni parçaların patili olma şansı tüm tahta boyutlarında %8. Patili bir taş birleşince 1 Pati, iki patili taş birleşince 2 Pati kazanırsın. Fındık bu şansı seviyesine göre göreli %5–15 artırır. Aktif petin 5×5, 6×6, 7×7 ve 8×8 tahtalarda tepsi başına sırasıyla 10, 8, 6 ve 5 deneyim kazanır.</p><p>Her tepside 0,5 enerji harcanır; tam enerji yaklaşık 600 blok yerleştirmeye yeter. Uyurken 15 saniyede 1 enerji yenilenir; sıfırdan tam dinlenme 25 dakika sürer. Oyun kapalıyken de dinlenir. Uyandırmak ücretsizdir. Enerjisi bittiğinde son tepsiyi tamamlayıp uyur. Uyandırdıktan sonra aynı arkadaşını oyun ekranından geri çağırabilirsin; oyun başındaki seviyesi korunur ve başlangıç hakkı tekrar verilmez.</p><p>Poyraz ücretsizdir. Seviye atlatmak için artan deneyim ve Pati (Sv. 2 için 1.200 deneyim · 50 Pati · 15 dk eğitimden başlayıp Sv. 10 için 5.000 deneyim · 360 Pati · 12 sa eğitime kadar) gerekir. Yükseltme eğitimi oyun kapalıyken de ilerler; petin bu sırada mevcut seviyesinde seninle oynamaya devam edebilir. En yüksek seviye 10'dur.</p></details>
+    <details class="pet-test-tools"><summary>Test araçları <span aria-hidden="true">↗</span></summary><p>Pati düğmeleri yalnızca bakiyeyi değiştirir. Deneyim düğmesi sahip olduğun petleri bir sonraki yükseltmeye hazırlar; eğitim düğmesi süren yükseltme geri sayımını tamamlar.</p><div class="pet-actions"><button type="button" class="btn" id="petTestAdd100">+100 Pati</button><button type="button" class="btn" id="petTestAdd1000">+1.000 Pati</button><button type="button" class="btn" id="petTestReset">Patiyi sıfırla</button><button type="button" class="btn" id="petTestXP">Yükseltme deneyimini tamamla</button><button type="button" class="btn" id="petTestFinishUpgrade">Eğitimi hemen bitir</button></div><small id="petTestStatus" role="status"></small></details>
+  </div>
+</dialog>
+<dialog id="petRestDialog" class="pet-dialog rest-dialog" aria-labelledby="petRestTitle"><div id="petRestPortrait" class="pet-rest-scene sleeping" aria-hidden="true"></div><span class="pet-kicker">KÜÇÜK BİR MOLA</span><h2 id="petRestTitle">Şimdi dinlenme vakti.</h2><p>Arkadaşın enerjisini topluyor. Kazandığın haklar sende; oyununa devam edebilirsin.</p><p class="pet-rest-hint">Uyandırdığında aynı arkadaşını geri çağırabilirsin.</p><div class="pet-actions"><button class="btn pet-action-primary" id="petRestContinue" type="button">Petsiz devam et</button><button class="btn pet-action-quiet" id="petRestLobby" type="button">Lobiye dön</button></div></dialog>
 </main>
 
-<script src="src/core.js"></script>
-<script src="src/game.js"></script>
+<script src="src/core.js?v=66782a375ad2"></script>
+<script src="src/shape-chances.js?v=6f170a8b2705"></script>
+<script src="src/voice-clips.js?v=710948a8a01d"></script>
+<script src="src/effect-clips.js?v=6e154679fb71"></script>
+<script src="src/sound.js?v=aaf2e4dd6f4b"></script>
+<script src="src/pets.js?v=bf90fb126cbb"></script>
+<script src="src/pet-rig.js?v=c83fdd571a4a"></script>
+<script src="src/game.js?v=1c3a919e6d6b"></script>
 
 </body></html>

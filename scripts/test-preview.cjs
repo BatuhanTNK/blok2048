@@ -1,5 +1,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const readSave = (page, key = 'blok2048.game.v1') => page.evaluate(k =>
+  JSON.stringify(JSON.parse(localStorage.getItem('blok2048.progress.v1')).games[k]), key);
 function assertSave(actual, expected) {
   const normalize = text => {
     const data = JSON.parse(text);
@@ -22,7 +24,7 @@ function assertSave(actual, expected) {
       assert(!await page.locator('#resumeBtn').isVisible());
       assert.equal(await page.locator('html').getAttribute('data-motion'), 'full');
       if (!await page.locator('#settings').getAttribute('open').then(v => v !== null)) await page.click('#settings summary');
-      assert.equal(await page.locator('select').count(), 0);
+      assert.equal(await page.locator('select:not(#effectSample):not(#voiceSample)').count(), 0);
       await page.locator('input[name="motion"][value="system"]').check();
       assert.equal(await page.locator('html').getAttribute('data-motion'), 'reduced');
       await page.locator('input[name="motion"][value="on"]').check();
@@ -48,12 +50,15 @@ function assertSave(actual, expected) {
       }
       await page.click('#resumeBtn');
       // Exercise real pointer placement with an empty board and a known piece.
-      const target = await page.evaluate(() => {
+      const target = await page.evaluate(async () => {
         const g = window.__BLOK_TEST.g;
         g.board.fill(0); g.over = false; g.winPending = false;
         const shape = BlokCore.createCore(g.size).SHAPES.find(p => p.name === 'dot');
         g.tray[0] = { ...shape, value:2 };
         window.__BLOK_TEST.renderAll();
+        // Tray height changes can resize the board, especially in landscape.
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
         const a = document.querySelector('.cell').getBoundingClientRect();
         const s = document.querySelector('.slot').getBoundingClientRect();
         return { x:a.left+a.width/2,y:a.top+a.height,sx:s.left+s.width/2,sy:s.top+s.height/2,moves:g.moves };
@@ -65,10 +70,12 @@ function assertSave(actual, expected) {
       await page.waitForFunction(() => !window.__BLOK_TEST.isBusy());
       assert.equal(await page.evaluate(() => window.__BLOK_TEST.g.moves), target.moves+1);
       if (width === 390) {
-        const touchTarget = await page.evaluate(() => {
+        const touchTarget = await page.evaluate(async () => {
           const g = window.__BLOK_TEST.g; g.board.fill(0); g.over = false;
           g.tray[0] = { ...BlokCore.createCore(8).SHAPES.find(p => p.name === 'dot'), value:2 };
           window.__BLOK_TEST.renderAll();
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
           const a = document.querySelector('.cell').getBoundingClientRect();
           const s = document.querySelector('.slot').getBoundingClientRect();
           return { x:a.left+a.width/2, y:a.top+a.width*2.2, sx:s.left+s.width/2, sy:s.top+s.height/2, moves:g.moves };
@@ -101,7 +108,7 @@ function assertSave(actual, expected) {
         assert.equal(await page.evaluate(() => window.__BLOK_TEST.g.moves),touchTarget.moves+1);
         console.log('PASS touch drag');
       }
-      const saved = await page.evaluate(() => localStorage.getItem('blok2048.game.v1'));
+      const saved = await readSave(page);
       await page.click('#lobbyBtn');
       if (!await page.locator('#settings').getAttribute('open').then(v => v !== null)) await page.click('#settings summary');
       await page.locator('input[name="theme"][value="dark"]').check();
@@ -114,7 +121,7 @@ function assertSave(actual, expected) {
         g.tray[0] = p; window.__BLOK_TEST.renderAll();
         await window.__BLOK_TEST.play(0,0,0,p);
       });
-      const saved5 = await page.evaluate(() => localStorage.getItem('blok2048.game.v1.5'));
+      const saved5 = await readSave(page, 'blok2048.game.v1.5');
       for (const size of [6,7,8,5]) {
         await page.click('#lobbyBtn');
         await page.click('#size' + size);
@@ -122,35 +129,35 @@ function assertSave(actual, expected) {
         assert(await page.locator('#gameScreen').isVisible());
         assert(!await page.locator('#confirm').isVisible());
       }
-      assertSave(await page.evaluate(() => localStorage.getItem('blok2048.game.v1')), saved5);
+      assertSave(await readSave(page), saved5);
       await page.click('#lobbyBtn');
       await page.click('#size8');
-      assertSave(await page.evaluate(() => localStorage.getItem('blok2048.game.v1')), saved);
+      assertSave(await readSave(page), saved);
       await page.reload();
       assert(await page.locator('#lobby').isVisible());
       assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
       assert.equal(await page.locator('input[name=motion]:checked').inputValue(), 'off');
       await page.click('#resumeBtn');
       assert.equal(await page.locator('.cell').count(),64);
-      assertSave(await page.evaluate(() => localStorage.getItem('blok2048.game.v1')),saved);
+      assertSave(await readSave(page),saved);
       await page.click('#newBtn');
       assert(await page.locator('#confirm').isVisible());
       await page.click('#confirmNo');
-      assertSave(await page.evaluate(() => localStorage.getItem('blok2048.game.v1')),saved);
+      assertSave(await readSave(page),saved);
       await page.click('#newBtn');
       await page.click('#confirmYes');
       assert.equal(await page.locator('.cell').count(),64);
       assert.equal(await page.evaluate(() => window.__BLOK_TEST.g.moves),0);
-      assertSave(await page.evaluate(() => localStorage.getItem('blok2048.game.v1.5')),saved5);
+      assertSave(await readSave(page, 'blok2048.game.v1.5'),saved5);
       await page.click('#lobbyBtn');
       await page.click('#size5');
       assert.equal(await page.locator('.cell').count(),25);
-      assertSave(await page.evaluate(() => localStorage.getItem('blok2048.game.v1')),saved5);
+      assertSave(await readSave(page),saved5);
       assert(await page.locator('#gameScreen').isVisible());
-      // Old single-slot saves migrate without changing the board or score.
-      await page.evaluate(() => localStorage.removeItem('blok2048.game.v1.5'));
+      // A missing size slot is rebuilt from the last-game snapshot without losing progress.
+      await page.evaluate(() => { delete BlokPets.data.games['blok2048.game.v1.5']; BlokPets.commit(); });
       await page.reload();
-      assertSave(await page.evaluate(() => localStorage.getItem('blok2048.game.v1.5')),saved5);
+      assertSave(await readSave(page, 'blok2048.game.v1.5'),saved5);
       await page.click('#resumeBtn');
       assert.deepEqual(errors,[]);
       if (width === 390) {
